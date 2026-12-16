@@ -1,0 +1,27 @@
+class Solution {
+    public int longestSubarray(int[] nums) {
+        int n = nums.length;
+        int maxLen = 1;
+
+        for (int start = 0; start < n; start++) {
+            boolean replaced = false;
+            int prev = nums[start];
+            int len = 1;
+
+            for (int i = start + 1; i < n; i++) {
+                if (nums[i] >= prev) {
+                    prev = nums[i];
+                    len++;
+                } else if (!replaced) {
+                    // BUG: Always replaces nums[i] instead of considering replacing nums[i - 1]
+                    replaced = true;
+                    len++; 
+                } else {
+                    break;
+                }
+            }
+            maxLen = Math.max(maxLen, len);
+        }
+        return maxLen;
+    }
+}
