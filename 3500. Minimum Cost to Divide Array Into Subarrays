@@ -1,0 +1,56 @@
+class Solution {
+    public long minimumCost(int[] nums, int[] cost, int k) {
+        int n = nums.length;
+        
+        // 1-indexed prefix sums for nums (s) and cost (c)
+        long[] s = new long[n + 1];
+        long[] c = new long[n + 1];
+        for (int i = 0; i < n; i++) {
+            s[i + 1] = s[i] + nums[i];
+            c[i + 1] = c[i] + cost[i];
+        }
+        
+        // f[i] = min cost to partition prefix nums[0..i-1]
+        long[] f = new long[n + 1];
+        
+        // Monotonic queue storing indices of points on the lower convex hull
+        int[] q = new int[n + 1];
+        int head = 0, tail = 0;
+        q[tail++] = 0;
+        
+        for (int i = 1; i <= n; i++) {
+            long slope = s[i] + k;
+            
+            // Pop suboptimal points from the front of the hull
+            while (tail - head >= 2) {
+                int a = q[head];
+                int b = q[head + 1];
+                if (f[b] - f[a] <= slope * (c[b] - c[a])) {
+                    head++;
+                } else {
+                    break;
+                }
+            }
+            
+            // Calculate f[i] using the optimal split point j = q[head]
+            int j = q[head];
+            f[i] = f[j] + s[i] * (c[i] - c[j]) + (long) k * (c[n] - c[j]);
+            
+            // Maintain lower convex hull convexity before pushing i
+            while (tail - head >= 2) {
+                int a = q[tail - 2];
+                int b = q[tail - 1];
+                // Use double to prevent 64-bit signed long overflow during cross-multiplication
+                if ((double) (f[b] - f[a]) * (c[i] - c[b]) >= (double) (f[i] - f[b]) * (c[b] - c[a])) {
+                    tail--;
+                } else {
+                    break;
+                }
+            }
+            
+            q[tail++] = i;
+        }
+        
+        return f[n];
+    }
+}
